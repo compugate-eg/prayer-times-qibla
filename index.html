@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f4">
+<title>مواقيت الصلاة والقبلة</title>
+<meta name="description" content="مواقيت الصلوات الخمس والشروق لموقعك، اتجاه القبلة، والوقت المتبقي على الصلاة القادمة.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مواقيت الصلاة">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<style>
+  :root{
+    --bg:#f6f7f4;
+    --surface:#ffffff;
+    --surface-2:#f1f4f1;
+    --line:#e4e8e2;
+    --fg:#10201e;
+    --muted:#6b7c78;
+    --accent:#0f766e;
+    --accent-2:#0b5d57;
+    --accent-soft:#e7f2f0;
+    --shadow:0 1px 2px rgba(16,32,30,.05), 0 8px 24px rgba(16,32,30,.05);
+  }
+  html[data-theme="dark"]{
+    --bg:#0a1416;
+    --surface:#101e20;
+    --surface-2:#16282a;
+    --line:#1f3335;
+    --fg:#e9f3f1;
+    --muted:#8ea5a1;
+    --accent:#6fd3c0;
+    --accent-2:#8fe3d3;
+    --accent-soft:#133230;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"Segoe UI","Noto Kufi Arabic","Cairo",Tahoma,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    min-height:100vh;
+    padding:14px 14px calc(26px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+  h1{font-size:1.12rem;margin:0;font-weight:700;letter-spacing:0}
+  .sub{color:var(--muted);font-size:.86rem;margin-top:1px}
+  .icon-btn{
+    flex:0 0 auto;background:var(--surface);border:1px solid var(--line);color:var(--fg);
+    border-radius:14px;width:42px;height:42px;font-size:1.05rem;cursor:pointer;
+    font-family:inherit;line-height:1;display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    margin-bottom:12px;
+  }
+  .clock-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .clock-label{color:var(--muted);font-size:.82rem;line-height:1.3}
+  .clock{
+    font-size:2.55rem;font-weight:700;line-height:1.1;letter-spacing:.3px;
+    font-variant-numeric:tabular-nums;
+  }
+  .next{
+    margin-top:14px;padding:13px 14px;border-radius:18px;
+    background:var(--accent-soft);border:1px solid var(--accent-soft);
+  }
+  .next-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .next-name{font-size:1.24rem;font-weight:700;color:var(--accent)}
+  .next-at{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
+  .countdown{
+    font-size:1.55rem;font-weight:700;margin-top:2px;color:var(--fg);
+    font-variant-numeric:tabular-nums;letter-spacing:.5px;direction:ltr;text-align:right;
+  }
+  .countdown small{
+    font-size:.78rem;color:var(--muted);font-weight:400;letter-spacing:0;
+    margin-inline-start:8px;direction:rtl;display:inline-block;
+  }
+  .list{margin-top:6px}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 4px;border-bottom:1px solid var(--line);font-size:1.17rem;
+  }
+  .row:last-child{border-bottom:0;padding-bottom:4px}
+  .row .n{display:flex;align-items:center;gap:8px}
+  .row .t{font-variant-numeric:tabular-nums;color:var(--fg)}
+  .row.sun .n,.row.sun .t{color:var(--muted)}
+  .row.next .n,.row.next .t{color:var(--accent);font-weight:700}
+  .row.next{background:linear-gradient(90deg,var(--accent-soft),transparent);border-radius:12px;padding-inline:10px}
+  .badge{
+    font-size:.66rem;color:#fff;background:var(--accent);
+    border-radius:999px;padding:2px 8px;font-weight:700;
+  }
+  html[data-theme="dark"] .badge{color:#08211e}
+  h2{font-size:1rem;margin:0 0 12px;font-weight:700}
+  .qibla-grid{display:flex;align-items:center;gap:14px}
+  .compass{width:158px;height:158px;flex:0 0 auto}
+  .ring{fill:none;stroke:var(--line);stroke-width:2.5}
+  .tick{stroke:var(--line);stroke-width:2}
+  .tick-major{stroke:var(--muted);stroke-width:2.5;opacity:.6}
+  .dial-label{fill:var(--muted);font-size:15px;font-weight:700;text-anchor:middle;font-family:inherit}
+  .dial-label.n{fill:var(--accent)}
+  .needle{fill:var(--accent)}
+  .needle-tail{fill:var(--line)}
+  .hub{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+  .qmeta{flex:1 1 auto;min-width:0}
+  .qdeg{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;direction:ltr;text-align:right}
+  .qdir{color:var(--accent);font-weight:700;margin-bottom:2px;font-size:.98rem}
+  .qnote{color:var(--muted);font-size:.82rem;line-height:1.55}
+  .btn{
+    font-family:inherit;font-size:1rem;font-weight:600;
+    background:var(--surface-2);color:var(--fg);border:1px solid var(--line);
+    border-radius:16px;padding:13px 16px;cursor:pointer;width:100%;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  html[data-theme="dark"] .btn.primary{color:#08211e}
+  .btn:active{opacity:.9}
+  .ctrl{margin-bottom:12px}
+  .ctrl:last-child{margin-bottom:0}
+  label{display:block;font-size:.84rem;color:var(--muted);margin-bottom:6px}
+  select{
+    width:100%;font-family:inherit;font-size:1.02rem;color:var(--fg);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:16px;
+    padding:13px 12px;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:16px calc(50% - 2px),22px calc(50% - 2px);
+    background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  }
+  .status{color:var(--muted);font-size:.83rem;margin-top:8px;min-height:0}
+  .status:empty{margin-top:0}
+  .status.err{color:#c0392b}
+  html[data-theme="dark"] .status.err{color:#ff9c8a}
+  .chip{
+    display:none;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;margin-top:10px;width:fit-content;
+  }
+  .chip.on{display:inline-flex}
+  footer{color:var(--muted);font-size:.76rem;text-align:center;margin-top:16px;line-height:1.75}
+  .install{
+    display:none;margin-top:12px;
+  }
+  .install.on{display:block}
+  .loading{opacity:.5;transition:opacity .2s ease}
+  @media (max-width:359px){
+    body{padding:12px 12px 24px;font-size:16px}
+    .clock{font-size:2.15rem}
+    .countdown{font-size:1.32rem}
+    .compass{width:136px;height:136px}
+    .row{font-size:1.08rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>مواقيت الصلاة والقبلة</h1>
+      <div class="sub" id="sub">جارٍ التحميل…</div>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي">☾</button>
+  </header>
+
+  <section class="card">
+    <div class="clock-row">
+      <div>
+        <div class="clock-label">الوقت الآن</div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+      <div class="chip" id="offlineChip">مواقيت محفوظة</div>
+    </div>
+    <div class="next">
+      <div class="next-top">
+        <span class="next-name" id="nextName">…</span>
+        <span class="next-at" id="nextAt"></span>
+      </div>
+      <div class="countdown" id="countdown">--:--:--<small>الوقت المتبقي</small></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>اتجاه القبلة</h2>
+    <div class="qibla-grid">
+      <svg class="compass" viewBox="0 0 200 200" role="img" aria-label="بوصلة القبلة">
+        <g id="dial">
+          <circle class="ring" cx="100" cy="100" r="90"></circle>
+          <g id="ticks"></g>
+          <text class="dial-label n" x="100" y="36">ش</text>
+          <text class="dial-label" x="170" y="105">ق</text>
+          <text class="dial-label" x="100" y="176">ج</text>
+          <text class="dial-label" x="30" y="105">غ</text>
+          <g id="needleGroup" transform="rotate(136 100 100)">
+            <path class="needle" d="M100 30 L109 96 L100 106 L91 96 Z"></path>
+            <path class="needle-tail" d="M100 170 L106 108 L100 100 L94 108 Z"></path>
+          </g>
+        </g>
+        <circle class="hub" cx="100" cy="100" r="7"></circle>
+      </svg>
+      <div class="qmeta">
+        <div class="qdeg" id="qiblaDeg">—</div>
+        <div class="qdir" id="qiblaDir"></div>
+        <div class="qnote" id="qnote">من إحداثيات موقعك إلى الكعبة المشرفة.</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" id="compassBtn">تشغيل البوصلة</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>المدينة وطريقة الحساب</h2>
+    <div class="ctrl">
+      <label for="citySel">المدينة</label>
+      <select id="citySel"></select>
+    </div>
+    <div class="ctrl">
+      <button class="btn primary" id="geoBtn">استخدم موقعي الحالي</button>
+      <div class="status" id="geoStatus"></div>
+    </div>
+    <div class="ctrl">
+      <label for="methodSel">طريقة الحساب</label>
+      <select id="methodSel"></select>
+    </div>
+  </section>
+
+  <button class="btn primary install" id="installBtn">أضف التطبيق إلى الشاشة الرئيسية</button>
+
+  <footer>
+    المواقيت محسوبة عبر واجهة Aladhan المجانية، وتُحفظ على جهازك لهذا اليوم.<br>
+    المواقيت حسابية وقد تختلف دقيقة أو دقيقتين عن أذان مسجدك.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KAABA = { lat: 21.4225, lon: 39.8262 };
+  var PRAYER_KEYS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+  var ROWS = [
+    { key:"Fajr",    ar:"الفجر"  },
+    { key:"Sunrise", ar:"الشروق", sun:true },
+    { key:"Dhuhr",   ar:"الظهر"  },
+    { key:"Asr",     ar:"العصر"  },
+    { key:"Maghrib", ar:"المغرب" },
+    { key:"Isha",    ar:"العشاء" }
+  ];
+  var LABELS = { Fajr:"الفجر", Dhuhr:"الظهر", Asr:"العصر", Maghrib:"المغرب", Isha:"العشاء" };
+
+  var CITIES = [
+    { g:"مصر", list:[
+      ["الجيزة", 30.0131, 31.2089],
+      ["القاهرة", 30.0444, 31.2357],
+      ["الإسكندرية", 31.2001, 29.9187],
+      ["المنصورة", 31.0409, 31.3785],
+      ["طنطا", 30.7885, 31.0019],
+      ["الزقازيق", 30.5877, 31.5020],
+      ["بنها", 30.4667, 31.1833],
+      ["دمياط", 31.4165, 31.8133],
+      ["كفر الشيخ", 31.1107, 30.9388],
+      ["دمنهور", 31.0341, 30.4682],
+      ["بورسعيد", 31.2653, 32.3019],
+      ["الإسماعيلية", 30.5965, 32.2715],
+      ["السويس", 29.9668, 32.5498],
+      ["الفيوم", 29.3099, 30.8418],
+      ["بني سويف", 29.0661, 31.0994],
+      ["المنيا", 28.1099, 30.7503],
+      ["أسيوط", 27.1809, 31.1837],
+      ["سوهاج", 26.5591, 31.6957],
+      ["قنا", 26.1551, 32.7160],
+      ["الأقصر", 25.6872, 32.6396],
+      ["أسوان", 24.0889, 32.8998],
+      ["الغردقة", 27.2579, 33.8116],
+      ["شرم الشيخ", 27.9158, 34.3300],
+      ["مرسى مطروح", 31.3543, 27.2373]
+    ]},
+    { g:"الحرمين والخليج", list:[
+      ["مكة المكرمة", 21.4225, 39.8262],
+      ["المدينة المنورة", 24.5247, 39.5692],
+      ["جدة", 21.4858, 39.1925],
+      ["الرياض", 24.7136, 46.6753],
+      ["دبي", 25.2048, 55.2708],
+      ["أبوظبي", 24.4539, 54.3773],
+      ["الدوحة", 25.2854, 51.5310],
+      ["الكويت", 29.3759, 47.9774],
+      ["المنامة", 26.2285, 50.5860],
+      ["مسقط", 23.5880, 58.3829]
+    ]},
+    { g:"الشام والعراق والسودان", list:[
+      ["القدس", 31.7683, 35.2137],
+      ["غزة", 31.5017, 34.4668],
+      ["عمّان", 31.9539, 35.9106],
+      ["دمشق", 33.5138, 36.2765],
+      ["بيروت", 33.8938, 35.5018],
+      ["بغداد", 33.3152, 44.3661],
+      ["الخرطوم", 15.5007, 32.5599]
+    ]},
+    { g:"شمال أفريقيا", list:[
+      ["طرابلس", 32.8872, 13.1913],
+      ["تونس", 36.8065, 10.1815],
+      ["الجزائر", 36.7538, 3.0588],
+      ["الرباط", 34.0209, -6.8416]
+    ]},
+    { g:"مدن أخرى", list:[
+      ["إستانبول", 41.0082, 28.9784],
+      ["لندن", 51.5074, -0.1278],
+      ["باريس", 48.8566, 2.3522],
+      ["برلين", 52.5200, 13.4050],
+      ["نيويورك", 40.7128, -74.0060],
+      ["تورونتو", 43.6532, -79.3832]
+    ]}
+  ];
+
+  var METHODS = [
+    [5,  "الهيئة المصرية العامة للمساحة"],
+    [4,  "أم القرى - مكة المكرمة"],
+    [3,  "رابطة العالم الإسلامي"],
+    [2,  "الجمعية الإسلامية لأمريكا الشمالية"],
+    [1,  "جامعة العلوم الإسلامية - كراتشي"],
+    [8,  "منطقة الخليج"],
+    [9,  "الكويت"],
+    [13, "تركيا - رئاسة الشؤون الدينية"],
+    [21, "المغرب"],
+    [23, "الأردن"]
+  ];
+
+  var DEFAULT_CITY = { name:"الجيزة", lat:30.0131, lon:31.2089, custom:false };
+  var DEFAULT_METHOD = 5;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function storeGet(k, d){
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; }
+  }
+  function storeSet(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){}
+  }
+
+  var state = {
+    city: storeGet("pt.city", DEFAULT_CITY) || DEFAULT_CITY,
+    method: storeGet("pt.method", DEFAULT_METHOD) || DEFAULT_METHOD,
+    tz: "Africa/Cairo",
+    day: null,
+    tomorrow: null,
+    hijri: "",
+    gregLabel: "",
+    heading: null,
+    compassOn: false,
+    stale: false,
+    lastError: ""
+  };
+
+  /* ---------- time helpers ---------- */
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+  function tzOffsetMs(ms, tz){
+    var dtf = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hour12: false,
+      year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit"
+    });
+    var parts = dtf.formatToParts(new Date(ms));
+    var o = {};
+    for (var i = 0; i < parts.length; i++){ o[parts[i].type] = parts[i].value; }
+    var asUTC = Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute, +o.second);
+    return asUTC - ms;
+  }
+
+  function instantFrom(iso, hhmm, tz){
+    var ymd = iso.split("-").map(Number);
+    var hm = String(hhmm).split(" ")[0].split(":").map(Number);
+    var base = Date.UTC(ymd[0], ymd[1] - 1, ymd[2], hm[0], hm[1], 0);
+    var guess = base;
+    for (var i = 0; i < 4; i++){
+      var cand = base - tzOffsetMs(guess, tz);
+      if (cand === guess) break;
+      guess = cand;
+    }
+    return guess;
+  }
+
+  function todayInTz(tz){
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+    } catch(e){
+      var d = new Date();
+      return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+    }
+  }
+
+  function addDays(iso, n){
+    var p = iso.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1]-1, p[2] + n));
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+  }
+
+  function isoToDmy(iso){ var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+
+  function fmt12(hhmm){
+    var hm = String(hhmm).split(" ")[0].split(":");
+    var h = parseInt(hm[0], 10), m = hm[1];
+    var suffix = h < 12 ? "ص" : "م";
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ":" + m + " " + suffix;
+  }
+
+  function clockFormatter(tz){
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+      timeZone: tz, hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true
+    });
+  }
+
+  /* ---------- qibla ---------- */
+  function qiblaBearing(lat, lon){
+    var rad = Math.PI / 180, deg = 180 / Math.PI;
+    var p1 = lat * rad, p2 = KAABA.lat * rad, dl = (KAABA.lon - lon) * rad;
+    var b = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl));
+    return (b * deg + 360) % 360;
+  }
+  function compassWord(b){
+    var words = ["الشمال","شمال شرق","الشرق","جنوب شرق","الجنوب","جنوب غرب","الغرب","شمال غرب"];
+    return words[Math.round(b / 45) % 8];
+  }
+
+  /* ---------- network ---------- */
+  function fetchDay(iso, city, method){
+    var url = "https://api.aladhan.com/v1/timings/" + isoToDmy(iso) +
+              "?latitude=" + city.lat + "&longitude=" + city.lon + "&method=" + method;
+    return fetch(url, { cache: "no-store" }).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j || j.code !== 200 || !j.data || !j.data.timings) throw new Error("بيانات غير متوقعة");
+      var d = j.data, t = d.timings, times = {};
+      for (var i = 0; i < ROWS.length; i++){
+        var k = ROWS[i].key;
+        if (t[k]) times[k] = String(t[k]).split(" ")[0];
+      }
+      return {
+        times: times,
+        tz: (d.meta && d.meta.timezone) || state.tz,
+        hijri: d.date && d.date.hijri ? (d.date.hijri.day + " " + d.date.hijri.month.ar + " " + d.date.hijri.year + " هـ") : "",
+        gregLabel: d.date && d.date.gregorian ? formatGreg(d.date.gregorian.date) : ""
+      };
+    });
+  }
+
+  function formatGreg(dmy){
+    var months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    var p = dmy.split("-");
+    var mi = parseInt(p[1], 10) - 1;
+    return parseInt(p[0], 10) + " " + (months[mi] || "") + " " + p[2];
+  }
+
+  function sig(city, method){
+    return city.lat.toFixed(4) + "," + city.lon.toFixed(4) + "," + method;
+  }
+
+  function saveCache(){
+    storeSet("pt.cache", {
+      sig: sig(state.city, state.method),
+      tz: state.tz,
+      day: state.day,
+      tomorrow: state.tomorrow,
+      hijri: state.hijri,
+      gregLabel: state.gregLabel,
+      savedAt: Date.now()
+    });
+  }
+
+  function loadCache(){
+    var c = storeGet("pt.cache", null);
+    if (!c || !c.day || !c.day.times) return false;
+    if (c.sig !== sig(state.city, state.method)) return false;
+    state.tz = c.tz || state.tz;
+    state.day = c.day;
+    state.tomorrow = c.tomorrow || null;
+    state.hijri = c.hijri || "";
+    state.gregLabel = c.gregLabel || "";
+    return true;
+  }
+
+  var currentLoad = 0;
+
+  function refresh(){
+    var my = ++currentLoad;
+    var city = { name: state.city.name, lat: state.city.lat, lon: state.city.lon };
+    var method = state.method;
+    $("list").classList.add("loading");
+
+    var todayIso = todayInTz(state.tz || "Africa/Cairo");
+
+    fetchDay(todayIso, city, method).then(function(today){
+      if (my !== currentLoad) return;
+      state.tz = today.tz || state.tz;
+      state.hijri = today.hijri;
+      state.gregLabel = today.gregLabel;
+      state.day = { iso: todayIso, times: today.times };
+      state.stale = false;
+      state.lastError = "";
+      saveCache();
+      render();
+      var tomorrowIso = addDays(todayIso, 1);
+      return fetchDay(tomorrowIso, city, method).then(function(tom){
+        if (my !== currentLoad) return;
+        state.tomorrow = { iso: tomorrowIso, times: tom.times };
+        saveCache();
+        render();
+      }).catch(function(){});
+    }).catch(function(err){
+      if (my !== currentLoad) return;
+      state.lastError = (err && err.message) ? err.message : "خطأ";
+      state.stale = true;
+      render();
+    }).then(function(){
+      if (my !== currentLoad) return;
+      $("list").classList.remove("loading");
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function computeNext(nowMs){
+    if (!state.day) return null;
+    for (var i = 0; i < PRAYER_KEYS.length; i++){
+      var k = PRAYER_KEYS[i];
+      if (!state.day.times[k]) continue;
+      var inst = instantFrom(state.day.iso, state.day.times[k], state.tz);
+      if (inst > nowMs) return { key: k, ar: LABELS[k], inst: inst, iso: state.day.iso, time: state.day.times[k] };
+    }
+    if (state.tomorrow && state.tomorrow.times.Fajr){
+      return { key:"Fajr", ar: LABELS.Fajr, inst: instantFrom(state.tomorrow.iso, state.tomorrow.times.Fajr, state.tz), iso: state.tomorrow.iso, tomorrow: true, time: state.tomorrow.times.Fajr };
+    }
+    return null;
+  }
+
+  function renderList(){
+    var wrap = $("list");
+    wrap.innerHTML = "";
+    if (!state.day) return;
+    var next = computeNext(Date.now());
+    for (var i = 0; i < ROWS.length; i++){
+      var r = ROWS[i];
+      var time = state.day.times[r.key];
+      if (!time) continue;
+      var isNext = !!(next && next.key === r.key && !r.sun && !next.tomorrow);
+      var row = document.createElement("div");
+      row.className = "row" + (r.sun ? " sun" : "") + (isNext ? " next" : "");
+      var name = document.createElement("span");
+      name.className = "n";
+      name.appendChild(document.createTextNode(r.ar));
+      if (isNext){
+        var b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = "القادمة";
+        name.appendChild(b);
+      }
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = fmt12(time);
+      row.appendChild(name);
+      row.appendChild(t);
+      wrap.appendChild(row);
+    }
+  }
+
+  function renderHeader(){
+    var cityName = state.city.custom ? "موقعي الحالي" : state.city.name;
+    var bits = [cityName];
+    if (state.gregLabel) bits.push(state.gregLabel);
+    if (state.hijri) bits.push(state.hijri);
+    $("sub").textContent = bits.join(" · ");
+  }
+
+  function renderQibla(){
+    var b = qiblaBearing(state.city.lat, state.city.lon);
+    $("qiblaDeg").textContent = b.toFixed(1) + "°";
+    $("qiblaDir").textContent = compassWord(b) + " من الشمال";
+    $("needleGroup").setAttribute("transform", "rotate(" + b.toFixed(2) + " 100 100)");
+    updateCompass();
+  }
+
+  function render(){
+    renderHeader();
+    renderList();
+    renderQibla();
+    $("offlineChip").classList.toggle("on", !!(state.stale && state.day));
+    if (state.stale && state.lastError && !state.day){
+      setGeoStatus("تعذر جلب المواقيت. تأكد من الاتصال ثم أعد تحميل الصفحة.", true);
+    }
+  }
+
+  /* ---------- ticking ---------- */
+  var clockFmt = null, clockFmtTz = "";
+  var lastDayCheck = 0, lastNextKey = null;
+
+  function tick(){
+    var now = Date.now();
+    if (clockFmtTz !== state.tz){ clockFmt = clockFormatter(state.tz); clockFmtTz = state.tz; }
+    try { $("clock").textContent = clockFmt.format(new Date(now)); } catch(e){}
+
+    var next = computeNext(now);
+    if (next){
+      $("nextName").textContent = next.ar + (next.tomorrow ? " (غدًا)" : "");
+      $("nextAt").textContent = fmt12(next.time);
+      var diff = Math.max(0, next.inst - now);
+      var h = Math.floor(diff / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      var s = Math.floor((diff % 60000) / 1000);
+      $("countdown").innerHTML = h + ":" + pad(m) + ":" + pad(s) + "<small>الوقت المتبقي</small>";
+      if (next.key + (next.tomorrow ? "+1" : "") !== lastNextKey){
+        lastNextKey = next.key + (next.tomorrow ? "+1" : "");
+        renderList();
+      }
+    } else {
+      $("nextName").textContent = "…";
+      $("nextAt").textContent = "";
+      $("countdown").innerHTML = "--:--:--<small>الوقت المتبقي</small>";
+    }
+
+    if (now - lastDayCheck > 20000){
+      lastDayCheck = now;
+      if (state.day && todayInTz(state.tz) !== state.day.iso) refresh();
+    }
+  }
+
+  /* ---------- compass ---------- */
+  var FALLBACK_NOTE = "لا تتوفر بوصلة في هذا الجهاز. وجّه أعلى الشاشة نحو الشمال، فيشير السهم إلى القبلة.";
+
+  function updateCompass(){
+    var dial = $("dial");
+    if (state.heading === null){
+      dial.setAttribute("transform", "");
+      if (state.compassOn) $("qnote").textContent = FALLBACK_NOTE;
+    } else {
+      dial.setAttribute("transform", "rotate(" + (-state.heading).toFixed(2) + " 100 100)");
+      $("qnote").textContent = "أدِر الهاتف حتى يشير السهم إلى أعلى الشاشة.";
+    }
+  }
+
+  function onOrient(e){
+    var h = null;
+    if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading) && e.webkitCompassHeading >= 0){
+      h = e.webkitCompassHeading;
+    } else if (typeof e.alpha === "number" && e.alpha !== null){
+      h = (360 - e.alpha) % 360;
+    }
+    if (h === null || isNaN(h)) return;
+    state.heading = h;
+    updateCompass();
+  }
+
+  function startCompass(){
+    state.compassOn = true;
+    if (typeof DeviceOrientationEvent === "undefined"){
+      $("qnote").textContent = FALLBACK_NOTE;
+      return;
+    }
+    var begin = function(){
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+      window.addEventListener("deviceorientation", onOrient, true);
+      $("qnote").textContent = "جارٍ تشغيل البوصلة…";
+      setTimeout(function(){
+        if (state.heading === null) $("qnote").textContent = FALLBACK_NOTE;
+      }, 3500);
+    };
+    if (typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if (res === "granted") begin();
+        else $("qnote").textContent = "لم يُسمح باستخدام البوصلة. وجّه أعلى الشاشة نحو الشمال، فيشير السهم إلى القبلة.";
+      }).catch(function(){ $("qnote").textContent = FALLBACK_NOTE; });
+    } else {
+      begin();
+    }
+  }
+
+  /* ---------- controls ---------- */
+  function buildCitySelect(){
+    var sel = $("citySel");
+    sel.innerHTML = "";
+    var custom = document.createElement("option");
+    custom.value = "__geo";
+    custom.textContent = "موقعي الحالي";
+    sel.appendChild(custom);
+    if (!state.city.custom) custom.hidden = true;
+
+    for (var i = 0; i < CITIES.length; i++){
+      var grp = document.createElement("optgroup");
+      grp.label = CITIES[i].g;
+      for (var j = 0; j < CITIES[i].list.length; j++){
+        var c = CITIES[i].list[j];
+        var o = document.createElement("option");
+        o.value = c[0];
+        o.textContent = c[0];
+        o.dataset.lat = c[1];
+        o.dataset.lon = c[2];
+        if (!state.city.custom && state.city.name === c[0]) o.selected = true;
+        grp.appendChild(o);
+      }
+      sel.appendChild(grp);
+    }
+    if (state.city.custom) sel.value = "__geo";
+  }
+
+  function buildMethodSelect(){
+    var sel = $("methodSel");
+    sel.innerHTML = "";
+    for (var i = 0; i < METHODS.length; i++){
+      var o = document.createElement("option");
+      o.value = String(METHODS[i][0]);
+      o.textContent = METHODS[i][1];
+      if (Number(state.method) === METHODS[i][0]) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+
+  function setGeoStatus(msg, isErr){
+    var el = $("geoStatus");
+    el.textContent = msg || "";
+    el.className = "status" + (isErr ? " err" : "");
+  }
+
+  function drawTicks(){
+    var g = $("ticks"), NS = "http://www.w3.org/2000/svg";
+    for (var a = 0; a < 360; a += 15){
+      var major = (a % 90 === 0);
+      var rad = a * Math.PI / 180;
+      var r1 = major ? 74 : 80, r2 = 85;
+      var ln = document.createElementNS(NS, "line");
+      ln.setAttribute("x1", (100 + r1 * Math.sin(rad)).toFixed(1));
+      ln.setAttribute("y1", (100 - r1 * Math.cos(rad)).toFixed(1));
+      ln.setAttribute("x2", (100 + r2 * Math.sin(rad)).toFixed(1));
+      ln.setAttribute("y2", (100 - r2 * Math.cos(rad)).toFixed(1));
+      ln.setAttribute("class", major ? "tick-major" : "tick");
+      g.appendChild(ln);
+    }
+  }
+
+  function applyTheme(mode){
+    var dark = mode === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    $("themeBtn").textContent = dark ? "☀" : "☾";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0a1416" : "#f6f7f4");
+  }
+
+  function init(){
+    buildCitySelect();
+    buildMethodSelect();
+    drawTicks();
+
+    if (loadCache()) render();
+    else { renderQibla(); renderHeader(); }
+    tick();
+    refresh();
+    setInterval(tick, 1000);
+
+    $("citySel").addEventListener("change", function(e){
+      var v = e.target.value;
+      if (v === "__geo") return;
+      var opt = e.target.options[e.target.selectedIndex];
+      state.city = { name: opt.value, lat: parseFloat(opt.dataset.lat), lon: parseFloat(opt.dataset.lon), custom: false };
+      storeSet("pt.city", state.city);
+      setGeoStatus("");
+      refresh();
+    });
+
+    $("methodSel").addEventListener("change", function(e){
+      state.method = Number(e.target.value);
+      storeSet("pt.method", state.method);
+      refresh();
+    });
+
+    $("geoBtn").addEventListener("click", function(){
+      if (!navigator.geolocation){
+        setGeoStatus("هذا المتصفح لا يدعم تحديد الموقع.", true);
+        return;
+      }
+      setGeoStatus("جارٍ تحديد موقعك…");
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat = Math.round(pos.coords.latitude * 10000) / 10000;
+        var lon = Math.round(pos.coords.longitude * 10000) / 10000;
+        state.city = { name: "موقعي الحالي", lat: lat, lon: lon, custom: true };
+        storeSet("pt.city", state.city);
+        buildCitySelect();
+        setGeoStatus("تم استخدام موقعك الحالي.");
+        refresh();
+      }, function(err){
+        var msg = "تعذر تحديد الموقع.";
+        if (err && err.code === 1) msg = "لم يُسمح بالوصول إلى الموقع. يمكنك اختيار مدينتك من القائمة.";
+        else if (err && err.code === 3) msg = "استغرق تحديد الموقع وقتًا طويلًا، حاول مرة أخرى.";
+        setGeoStatus(msg, true);
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+
+    $("compassBtn").addEventListener("click", startCompass);
+
+    $("themeBtn").addEventListener("click", function(){
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      storeSet("pt.theme", next);
+    });
+
+    applyTheme(storeGet("pt.theme", "light") === "dark" ? "dark" : "light");
+
+    if (typeof DeviceOrientationEvent === "undefined"){
+      $("compassBtn").hidden = true;
+      $("qnote").textContent = FALLBACK_NOTE;
+    }
+
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && state.day && todayInTz(state.tz) !== state.day.iso) refresh();
+    });
+
+    // install prompt (Android/Chrome)
+    var deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault();
+      deferredPrompt = e;
+      $("installBtn").classList.add("on");
+    });
+    $("installBtn").addEventListener("click", function(){
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){
+        deferredPrompt = null;
+        $("installBtn").classList.remove("on");
+      });
+    });
+    window.addEventListener("appinstalled", function(){
+      $("installBtn").classList.remove("on");
+    });
+
+    if ("serviceWorker" in navigator){
+      window.addEventListener("load", function(){
+        navigator.serviceWorker.register("sw.js").catch(function(){});
+      });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
