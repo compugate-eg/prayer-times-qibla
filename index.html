@@ -414,6 +414,7 @@
   }
 
   function isoToDmy(iso){ var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+  function dmyToIso(dmy){ var p = dmy.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
 
   function fmt12(hhmm){
     var hm = String(hhmm).split(" ")[0].split(":");
@@ -442,8 +443,8 @@
   }
 
   /* ---------- network ---------- */
-  function fetchDay(iso, city, method){
-    var url = "https://api.aladhan.com/v1/timings/" + isoToDmy(iso) +
+  function fetchDay(dmy, city, method){
+    var url = "https://api.aladhan.com/v1/timings" + (dmy ? "/" + dmy : "") +
               "?latitude=" + city.lat + "&longitude=" + city.lon + "&method=" + method;
     return fetch(url, { cache: "no-store" }).then(function(r){
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -457,6 +458,7 @@
       }
       return {
         times: times,
+        iso: (d.date && d.date.gregorian) ? dmyToIso(d.date.gregorian.date) : "",
         tz: (d.meta && d.meta.timezone) || state.tz,
         hijri: d.date && d.date.hijri ? (d.date.hijri.day + " " + d.date.hijri.month.ar + " " + d.date.hijri.year + " هـ") : "",
         gregLabel: d.date && d.date.gregorian ? formatGreg(d.date.gregorian.date) : ""
@@ -507,22 +509,20 @@
     var method = state.method;
     $("list").classList.add("loading");
 
-    var todayIso = todayInTz(state.tz || "Africa/Cairo");
-
-    fetchDay(todayIso, city, method).then(function(today){
+    fetchDay(null, city, method).then(function(today){
       if (my !== currentLoad) return;
       state.tz = today.tz || state.tz;
       state.hijri = today.hijri;
       state.gregLabel = today.gregLabel;
-      state.day = { iso: todayIso, times: today.times };
+      state.day = { iso: today.iso || todayInTz(state.tz), times: today.times };
       state.stale = false;
       state.lastError = "";
       saveCache();
       render();
-      var tomorrowIso = addDays(todayIso, 1);
-      return fetchDay(tomorrowIso, city, method).then(function(tom){
+      var tomorrowIso = addDays(state.day.iso, 1);
+      return fetchDay(isoToDmy(tomorrowIso), city, method).then(function(tom){
         if (my !== currentLoad) return;
-        state.tomorrow = { iso: tomorrowIso, times: tom.times };
+        state.tomorrow = { iso: tom.iso || tomorrowIso, times: tom.times };
         saveCache();
         render();
       }).catch(function(){});
